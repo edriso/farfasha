@@ -35,7 +35,7 @@ export function Avatar({ name, index, size = 'md', className = '' }) {
 
 const VARIANTS = {
   primary:
-    'bg-rose-500 text-white shadow-lg shadow-rose-500/25 hover:bg-rose-600 disabled:bg-rose-300 disabled:shadow-none',
+    'bg-rose-600 text-white shadow-lg shadow-rose-600/20 hover:bg-rose-700 disabled:bg-rose-300 disabled:shadow-none',
   soft: 'bg-white/80 text-ink shadow-sm ring-1 ring-ink/5 hover:bg-white',
   ghost: 'text-ink-soft hover:bg-ink/5',
 }

@@ -1,91 +1,129 @@
-import { CATEGORIES } from '../data/categories.js'
+import { CATEGORIES, DEEP_HINT, KINDS } from '../data/categories.js'
 import { currentPlayerIndex } from '../game/engine.js'
 import { Progress } from './Progress.jsx'
-import { Avatar, Button, Screen } from './ui.jsx'
+import { Button, Screen } from './ui.jsx'
 
-export function Turn({ state, onAnswered, onPass, onSkip, onNext, onEnd }) {
-  const { players, question, statuses, round, startedAt, offset } = state
-  const cat = CATEGORIES[question.category]
-  const current = currentPlayerIndex(state)
-  const isLast = offset === players.length - 1
+export function GameHeader({ state, onEnd }) {
+  return (
+    <header className="flex items-center gap-3">
+      <Progress startedAt={state.startedAt} round={state.round} />
+      <Button variant="ghost" size="sm" onClick={onEnd}>
+        إنهاء
+      </Button>
+    </header>
+  )
+}
+
+// Answered and passed look the same on purpose, so nobody stands out for passing.
+export function PlayerStrip({ players, statuses, current, everyone = false }) {
+  return (
+    <ul className="mt-4 flex flex-wrap justify-center gap-1.5" aria-label="ترتيب الأدوار">
+      {players.map((name, i) => {
+        const active = everyone || i === current
+        return (
+          <li
+            key={i}
+            aria-current={i === current ? 'true' : undefined}
+            className={`rounded-full px-3 py-1 text-sm font-medium transition ${
+              active
+                ? 'bg-rose-600 text-white shadow-sm'
+                : statuses[i] === 'done'
+                  ? 'bg-ink/5 text-ink-soft'
+                  : 'bg-white/80 text-ink ring-1 ring-ink/5'
+            }`}
+          >
+            {statuses[i] === 'done' && !active && <span aria-hidden="true">✓ </span>}
+            <bdi>{name}</bdi>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+export function DoneButton({ players, current, isLast, label, lastLabel, onClick }) {
   const nextName = players[(current + 1) % players.length]
+  return (
+    <Button size="lg" className="w-full" onClick={onClick}>
+      {isLast ? (
+        lastLabel
+      ) : (
+        <span>
+          {label}، الدور على <bdi>{nextName}</bdi> ←
+        </span>
+      )}
+    </Button>
+  )
+}
+
+export function Turn({ state, onDone, onSwap, onEnd }) {
+  const { players, question, statuses, offset } = state
+  const cat = CATEGORIES[question.category]
+  const kind = KINDS[question.kind]
+  const everyone = question.kind === 'group'
+  const current = currentPlayerIndex(state)
+  const name = players[current]
+  const hint = cat.deep && question.kind === 'answer' ? DEEP_HINT : kind.hint(name)
+  const canSwap = offset === 0
 
   return (
     <Screen>
-      <header className="flex items-center gap-3">
-        <Progress startedAt={startedAt} round={round} />
-        <Button variant="ghost" size="sm" onClick={onEnd}>
-          إنهاء 🏁
-        </Button>
-      </header>
+      <GameHeader state={state} onEnd={onEnd} />
+      <PlayerStrip players={players} statuses={statuses} current={current} everyone={everyone} />
+
+      <p className="mt-4 text-center text-ink-soft" aria-live="polite">
+        {everyone ? (
+          'كلنا مع بعض'
+        ) : (
+          <>
+            الدور على{' '}
+            <bdi key={current} className="inline-block font-display text-xl font-extrabold text-ink animate-pop-in">
+              {name}
+            </bdi>
+          </>
+        )}
+      </p>
 
       <article
         key={question.id}
-        className={`mt-5 flex min-h-64 flex-col rounded-[2rem] bg-linear-to-br p-6 shadow-xl shadow-ink/5 ring-1 ring-white ${cat.card} animate-card-in`}
+        className={`mt-3 flex min-h-48 flex-1 flex-col rounded-[2rem] bg-linear-to-br p-5 min-[380px]:p-6 shadow-xl shadow-ink/5 ring-1 ring-white ${cat.card} animate-card-in`}
       >
         <span className={`self-start rounded-full px-3 py-1 text-sm font-semibold ${cat.chip}`}>
-          {cat.emoji} {cat.title}
+          {kind.title ? `${kind.emoji} ${kind.title}` : `${cat.emoji} ${cat.title}`}
         </span>
-        <h1 className="my-auto py-6 font-display text-[1.75rem] font-extrabold leading-[1.6] text-balance">
+        <h1 className="my-auto py-4 font-display text-[1.4rem] font-extrabold leading-[1.6] text-balance min-[380px]:text-[1.7rem]">
           {question.text}
         </h1>
-        {cat.deep && (
-          <p className="rounded-2xl bg-white/60 px-3 py-2 text-sm text-ink-soft">
-            سؤال من القلب شوية 🤍 اللي حابب يتكلم يتكلم، واللي عايز يعدّي براحته خالص.
-          </p>
-        )}
+        <p className="text-sm text-ink-soft">{hint}</p>
       </article>
 
-      <section className="mt-5 text-center" aria-live="polite">
-        <p className="text-sm text-ink-soft">الدور على</p>
-        <div key={current} className="mt-1 flex items-center justify-center gap-3 animate-pop-in">
-          <Avatar name={players[current]} index={current} />
-          <p className="font-display text-3xl font-extrabold">{players[current]}</p>
-        </div>
-      </section>
-
-      <ul className="mt-4 flex flex-wrap justify-center gap-1.5" aria-label="مين جاوب">
-        {players.map((name, i) => (
-          <li
-            key={i}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition ${
-              i === current
-                ? 'bg-rose-500 text-white shadow'
-                : statuses[i] === 'pending'
-                  ? 'bg-white/70 text-ink-soft'
-                  : 'bg-ink/5 text-ink-soft/70'
-            }`}
-          >
-            {statuses[i] === 'answered' ? '✓' : statuses[i] === 'passed' ? '↩' : null}
-            <bdi>{name}</bdi>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-auto space-y-2.5 pt-6">
-        <Button size="lg" className="w-full flex-col !gap-0" onClick={onAnswered}>
-          <span>قلت اللي عندي 👍</span>
-          <span className="text-sm font-normal opacity-90">
-            {isLast ? (
-              'كده كله اتكلم — على الجولة الجاية'
-            ) : (
-              <>
-                عدّي الموبايل لـ<bdi>{nextName}</bdi> 👉
-              </>
-            )}
-          </span>
-        </Button>
-        <div className="grid grid-cols-2 gap-2.5">
-          <Button variant="soft" onClick={onPass}>
-            أعدّي المرة دي ↩
+      <div className="mt-5 space-y-2.5">
+        {everyone ? (
+          <Button size="lg" className="w-full" onClick={onDone}>
+            خلصنا، الكارت اللي بعده ←
           </Button>
-          <Button variant="soft" onClick={onSkip}>
-            سؤال تاني 🔄
-          </Button>
+        ) : (
+          <DoneButton
+            players={players}
+            current={current}
+            isLast={offset === players.length - 1}
+            label="خلصت"
+            lastLabel="خلصنا، الكارت اللي بعده ←"
+            onClick={onDone}
+          />
+        )}
+        <div className={`grid gap-2.5 ${canSwap && !everyone ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {!everyone && (
+            <Button variant="soft" onClick={onDone}>
+              هعدّي السؤال
+            </Button>
+          )}
+          {canSwap && (
+            <Button variant="soft" onClick={onSwap}>
+              كارت تاني
+            </Button>
+          )}
         </div>
-        <Button variant="ghost" size="sm" className="w-full" onClick={onNext}>
-          السؤال اللي بعده ←
-        </Button>
       </div>
     </Screen>
   )

@@ -1,41 +1,35 @@
-import { CATEGORIES, STAGE_WEIGHTS } from '../data/categories.js'
+import { CATEGORIES, STAGES } from '../data/categories.js'
 import { QUESTIONS } from '../data/questions.js'
 
 export const TARGET_MINUTES = 60
+export const SPECIAL_MINUTES = 30
 export const WRAP_UP_MINUTES = 45
+export const RAND_COUNT = 32
 
 export const initialState = {
   phase: 'welcome',
   players: [],
   startedAt: null,
-  endedAt: null,
   round: 0,
-  played: 0,
   starter: 0,
+  starterBag: [],
   offset: 0,
   statuses: [],
   question: null,
   usedIds: [],
   lastCategory: null,
+  specialOffered: false,
+  wrapUpOffered: false,
   closingIndex: 0,
   activities: [],
 }
 
 export function elapsedMinutes(startedAt, now = Date.now()) {
-  return startedAt ? Math.max(0, (now - startedAt) / 60000) : 0
+  return startedAt == null ? 0 : Math.max(0, (now - startedAt) / 60000)
 }
 
-// Time drives depth, but many quick rounds in a small group also move things along.
-export function sessionProgress(startedAt, round, now) {
-  const byTime = elapsedMinutes(startedAt, now) / 50
-  const byRounds = Math.max(0, round - 1) / 14
-  return Math.min(1, Math.max(byTime, byRounds))
-}
-
-export function stageFor(progress) {
-  if (progress < 0.25) return 'warmup'
-  if (progress < 0.65) return 'middle'
-  return 'deep'
+export function stageAt(minutes) {
+  return STAGES.find((s) => minutes < s.until)
 }
 
 function weightedPick(entries, r) {
@@ -48,13 +42,13 @@ function weightedPick(entries, r) {
   return entries[entries.length - 1][0]
 }
 
-export function pickQuestion(state, now, [r1, r2]) {
+export function pickQuestion(state, now, r1, r2) {
   let used = new Set(state.usedIds)
   if (used.size >= QUESTIONS.length) used = new Set()
 
   const unusedBy = (cat) => QUESTIONS.filter((q) => q.category === cat && !used.has(q.id))
-  const stage = state.round <= 1 ? 'warmup' : stageFor(sessionProgress(state.startedAt, state.round, now))
-  let entries = Object.entries(STAGE_WEIGHTS[stage]).filter(
+  const { weights } = stageAt(elapsedMinutes(state.startedAt, now))
+  let entries = Object.entries(weights).filter(
     ([cat]) => cat !== state.lastCategory && unusedBy(cat).length > 0,
   )
   if (entries.length === 0) {
@@ -73,15 +67,30 @@ export function pickQuestion(state, now, [r1, r2]) {
   return { question, usedIds: [...used, question.id], lastCategory: category }
 }
 
-function startRound(state, now, rand) {
+// A shuffled bag gives everyone the same number of starts, never the same person twice in a row.
+function nextStarter(state, rand) {
   const n = state.players.length
-  let starter = Math.floor(rand[0] * n)
-  if (n > 1 && state.round > 0 && starter === state.starter) starter = (starter + 1) % n
-  const next = { ...state, round: state.round + 1, starter }
+  let bag = state.starterBag.filter((i) => i < n)
+  if (bag.length === 0) {
+    bag = [...Array(n).keys()]
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(rand[i] * (i + 1))
+      ;[bag[i], bag[j]] = [bag[j], bag[i]]
+    }
+    if (n > 1 && state.round > 0 && bag[0] === state.starter) [bag[0], bag[1]] = [bag[1], bag[0]]
+  }
+  return { starter: bag[0], starterBag: bag.slice(1) }
+}
+
+function startRound(state, now, rand) {
+  const next = { ...state, ...nextStarter(state, rand), round: state.round + 1 }
+  const offerSpecial =
+    !state.specialOffered && elapsedMinutes(state.startedAt, now) >= SPECIAL_MINUTES
   return {
     ...next,
-    ...pickQuestion(next, now, [rand[1], rand[2]]),
-    phase: 'roundStart',
+    ...pickQuestion(next, now, rand[RAND_COUNT - 2], rand[RAND_COUNT - 1]),
+    phase: offerSpecial ? 'specialOffer' : 'roundStart',
+    specialOffered: state.specialOffered || offerSpecial,
     offset: 0,
     statuses: state.players.map(() => 'pending'),
   }
@@ -91,9 +100,9 @@ export function currentPlayerIndex(state) {
   return (state.starter + state.offset) % state.players.length
 }
 
-function finishTurn(state, status, now, rand) {
+function finishTurn(state, now, rand) {
   const idx = currentPlayerIndex(state)
-  const statuses = state.statuses.map((s, i) => (i === idx ? status : s))
+  const statuses = state.statuses.map((s, i) => (i === idx ? 'done' : s))
   const offset = state.offset + 1
   if (offset >= state.players.length) return startRound({ ...state, statuses }, now, rand)
   return { ...state, statuses, offset }
@@ -107,23 +116,27 @@ export function reducer(state, action) {
     case 'GO_WELCOME':
       return { ...state, phase: 'welcome' }
     case 'START_GAME':
-      return startRound(
-        { ...initialState, players: action.players, startedAt: now },
-        now,
-        rand,
-      )
+      return startRound({ ...initialState, players: action.players, startedAt: now }, now, rand)
     case 'SHOW_QUESTION':
-      return { ...state, phase: 'turn', played: state.played + 1 }
-    case 'ANSWERED':
-      return finishTurn(state, 'answered', now, rand)
-    case 'PASS':
-      return finishTurn(state, 'passed', now, rand)
-    case 'SKIP_QUESTION':
-      return { ...state, ...pickQuestion(state, now, rand) }
-    case 'NEXT_QUESTION':
-      return startRound(state, now, rand)
+      return { ...state, phase: 'turn' }
+    case 'DONE':
+      if (state.phase === 'turn' && state.question.kind === 'group') return startRound(state, now, rand)
+      return finishTurn(state, now, rand)
+    case 'SWAP_CARD':
+      if (state.offset > 0) return state
+      return { ...state, ...pickQuestion(state, now, rand[0], rand[1]) }
+    case 'SPECIAL_ACCEPT':
+      return {
+        ...state,
+        phase: 'special',
+        usedIds: state.usedIds.filter((id) => id !== state.question.id),
+      }
+    case 'SPECIAL_DECLINE':
+      return { ...state, phase: 'roundStart' }
+    case 'DISMISS_WRAP_UP':
+      return { ...state, wrapUpOffered: true }
     case 'END_GAME':
-      return { ...state, phase: 'closingNice', closingIndex: 0 }
+      return { ...state, phase: 'closingNice', closingIndex: 0, wrapUpOffered: true }
     case 'NICE_NEXT': {
       const closingIndex = state.closingIndex + 1
       if (closingIndex >= state.players.length) return { ...state, phase: 'closingActivity' }
@@ -132,7 +145,7 @@ export function reducer(state, action) {
     case 'SET_ACTIVITIES':
       return { ...state, activities: action.activities }
     case 'FINISH':
-      return { ...state, phase: 'farewell', endedAt: now }
+      return { ...state, phase: 'farewell' }
     case 'PLAY_AGAIN':
       return startRound({ ...initialState, players: state.players, startedAt: now }, now, rand)
     case 'NEW_GAME':
@@ -142,7 +155,7 @@ export function reducer(state, action) {
   }
 }
 
-const STORAGE_KEY = 'farfasha-session'
+const STORAGE_KEY = 'farfasha-session-v2'
 
 // Session storage only, so a refresh mid-game survives but nothing outlives the tab.
 export function loadState() {

@@ -1,4 +1,3 @@
-import { CATEGORIES } from '../data/categories.js'
 import { Button, Screen } from './ui.jsx'
 
 const STEPS = [
@@ -13,7 +12,7 @@ export function Welcome({ onStart }) {
       <div className="flex flex-1 flex-col items-center justify-center gap-6 pt-6">
         <Logo />
         <div className="animate-fade-up [animation-delay:150ms]">
-          <h1 className="font-display text-6xl font-extrabold leading-tight text-rose-500">فرفشة</h1>
+          <h1 className="font-display text-6xl font-extrabold leading-tight text-rose-600">فرفشة</h1>
           <p className="mt-2 text-lg font-medium text-ink-soft">نضحك، نعرف بعض، ونقرب من بعض ❤️</p>
         </div>
 
@@ -45,15 +44,7 @@ export function Welcome({ onStart }) {
   )
 }
 
-const EMOJI_SPOTS = [
-  { top: '0%', right: '0%' },
-  { top: '8%', left: '2%' },
-  { bottom: '4%', right: '6%' },
-  { bottom: '12%', left: '-2%' },
-]
-
 function Logo() {
-  const emojis = Object.values(CATEGORIES).map((c) => c.emoji)
   return (
     <div className="relative h-40 w-56 animate-pop-in" aria-hidden="true">
       <div className="absolute inset-x-10 top-4 h-32 -rotate-12 rounded-3xl bg-amber-200 shadow-md" />
@@ -61,15 +52,6 @@ function Logo() {
       <div className="absolute inset-x-10 top-2 grid h-32 place-items-center rounded-3xl bg-white shadow-xl ring-1 ring-ink/5 animate-float">
         <span className="text-5xl">😄</span>
       </div>
-      {emojis.slice(0, 4).map((e, i) => (
-        <span
-          key={e}
-          className="absolute text-2xl animate-float"
-          style={{ ...EMOJI_SPOTS[i], animationDelay: `${i * 0.7}s` }}
-        >
-          {e}
-        </span>
-      ))}
     </div>
   )
 }

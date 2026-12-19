@@ -1,52 +1,47 @@
 import { useState } from 'react'
 import { ACTIVITIES } from '../data/categories.js'
-import { Avatar, Button, Screen, toAr } from './ui.jsx'
+import { DoneButton, PlayerStrip } from './Turn.jsx'
+import { Avatar, Button, Screen } from './ui.jsx'
 
 export function ClosingNice({ state, onNext }) {
   const { players, closingIndex } = state
   const isLast = closingIndex === players.length - 1
+  const statuses = players.map((_, i) => (i < closingIndex ? 'done' : 'pending'))
 
   return (
-    <Screen className="text-center">
-      <p className="font-display text-xl font-extrabold text-rose-500">قبل ما نقوم 🌟</p>
+    <Screen>
+      <p className="text-center font-display text-xl font-extrabold text-rose-600">قبل ما نقوم</p>
+      <PlayerStrip players={players} statuses={statuses} current={closingIndex} />
+      <p className="mt-4 text-center text-ink-soft" aria-live="polite">
+        الدور على{' '}
+        <bdi key={closingIndex} className="inline-block font-display text-xl font-extrabold text-ink animate-pop-in">
+          {players[closingIndex]}
+        </bdi>
+      </p>
 
-      <article className="mt-5 rounded-[2rem] bg-linear-to-br from-rose-50 to-amber-100 p-6 shadow-xl shadow-ink/5 ring-1 ring-white animate-card-in">
-        <span className="text-5xl animate-beat inline-block" aria-hidden="true">
+      <article className="mt-3 flex min-h-48 flex-1 flex-col items-center justify-center rounded-[2rem] bg-linear-to-br from-rose-50 to-amber-100 p-5 text-center shadow-xl shadow-ink/5 ring-1 ring-white animate-card-in min-[380px]:p-6">
+        <span className="text-5xl" aria-hidden="true">
           💐
         </span>
-        <h1 className="mt-3 font-display text-[1.6rem] font-extrabold leading-[1.6] text-balance">
-          قول حاجة حلوة اكتشفتها النهارده عن حد هنا — أو عن كلنا
+        <h1 className="mt-3 font-display text-[1.4rem] font-extrabold leading-[1.6] text-balance min-[380px]:text-[1.6rem]">
+          قول حاجة حلوة اكتشفتها النهارده عن حد هنا، أو عن كلنا
         </h1>
-        <p className="mt-2 text-ink-soft">حتى لو حاجة صغيرة… الحاجات الصغيرة بتفرق 🤍</p>
+        <p className="mt-2 text-sm text-ink-soft">حتى لو حاجة صغيرة، الحاجات الصغيرة بتفرق 🤍</p>
       </article>
 
-      <section className="mt-8 flex-1" aria-live="polite">
-        <p className="text-sm text-ink-soft">الدور على</p>
-        <div key={closingIndex} className="mt-2 flex flex-col items-center gap-2 animate-pop-in">
-          <Avatar name={players[closingIndex]} index={closingIndex} size="lg" />
-          <p className="font-display text-3xl font-extrabold">{players[closingIndex]}</p>
-        </div>
-        <div className="mt-5 flex justify-center gap-1.5" aria-hidden="true">
-          {players.map((_, i) => (
-            <span
-              key={i}
-              className={`h-2 rounded-full transition-all ${
-                i === closingIndex ? 'w-6 bg-rose-400' : i < closingIndex ? 'w-2 bg-rose-200' : 'w-2 bg-ink/10'
-              }`}
-            />
-          ))}
-        </div>
-      </section>
-
-      <Button size="lg" className="w-full" onClick={onNext}>
-        {isLast ? (
-          'يلا نختار هنعمل إيه سوا 🎯'
-        ) : (
-          <>
-            قلت 💛 — الموبايل لـ<bdi>{players[closingIndex + 1]}</bdi> 👉
-          </>
-        )}
-      </Button>
+      <div className="mt-5 space-y-2.5">
+        <DoneButton
+          players={players}
+          current={closingIndex}
+          isLast={isLast}
+          label="قلت"
+          lastLabel="يلا نختار هنعمل إيه سوا ←"
+          onClick={onNext}
+        />
+        <Button variant="soft" className="w-full" onClick={onNext}>
+          هعدّي
+        </Button>
+      </div>
     </Screen>
   )
 }
@@ -85,7 +80,7 @@ export function ClosingActivity({ state, onChange, onFinish }) {
               onClick={() => toggle(a.label)}
               style={{ animationDelay: `${i * 30}ms` }}
               className={`rounded-2xl px-3.5 py-2.5 text-sm font-semibold shadow-sm ring-1 transition active:scale-95 animate-fade-up ${
-                on ? 'bg-rose-500 text-white ring-rose-500' : 'bg-white/80 text-ink ring-ink/5 hover:bg-white'
+                on ? 'bg-rose-600 text-white ring-rose-600' : 'bg-white/80 text-ink ring-ink/5 hover:bg-white'
               }`}
             >
               <span aria-hidden="true">{a.emoji}</span> {a.label}
@@ -127,17 +122,17 @@ export function ClosingActivity({ state, onChange, onFinish }) {
 }
 
 export function Farewell({ state, onPlayAgain, onNewGame }) {
-  const { players, activities, played } = state
+  const { players, activities } = state
 
   return (
     <Screen className="text-center">
       <div className="flex flex-1 flex-col items-center justify-center">
-        <span className="text-7xl animate-beat inline-block" aria-hidden="true">
-          ❤️
+        <span className="text-6xl" aria-hidden="true">
+          🤍
         </span>
-        <h1 className="mt-4 font-display text-4xl font-extrabold animate-fade-up">شكراً إنكم كنتم هنا</h1>
-        <p className="mt-2 text-lg text-ink-soft animate-fade-up [animation-delay:120ms]">
-          نضحك، نعرف بعض، ونقرب من بعض ❤️
+        <h1 className="mt-4 font-display text-4xl font-extrabold animate-fade-up">حلوة القعدة بيكم</h1>
+        <p className="mt-3 max-w-xs leading-relaxed text-ink-soft animate-fade-up [animation-delay:120ms]">
+          كل واحد فينا عنده حكاية، وحاجات حلوة لسه منعرفهاش عنه. يمكن النهارده عرفنا بعض أكتر شوية.
         </p>
 
         <div className="mt-6 flex flex-wrap justify-center -space-x-2 space-x-reverse animate-fade-up [animation-delay:240ms]">
@@ -145,15 +140,10 @@ export function Farewell({ state, onPlayAgain, onNewGame }) {
             <Avatar key={i} name={name} index={i} className="ring-4 ring-cream" />
           ))}
         </div>
-        {played > 0 && (
-          <p className="mt-3 text-sm text-ink-soft animate-fade-up [animation-delay:300ms]">
-            {roundsLabel(played)} مع بعض
-          </p>
-        )}
 
         {activities.length > 0 && (
-          <div className="mt-6 w-full rounded-3xl bg-white/80 p-5 shadow-sm ring-1 ring-ink/5 animate-fade-up [animation-delay:400ms]">
-            <p className="font-display text-xl font-extrabold">اتفقنا نعمل 🤝</p>
+          <div className="mt-6 w-full rounded-3xl bg-white/80 p-5 shadow-sm ring-1 ring-ink/5 animate-fade-up [animation-delay:360ms]">
+            <p className="font-display text-xl font-extrabold">المرة الجاية هنعمل</p>
             <ul className="mt-2 space-y-1">
               {activities.map((a) => (
                 <li key={a} className="font-medium">
@@ -164,12 +154,13 @@ export function Farewell({ state, onPlayAgain, onNewGame }) {
           </div>
         )}
 
-        <p className="mt-6 text-sm text-ink-soft">مفيش أي حاجة من كلامكم اتسجلت — اللي اتقال هنا بيفضل هنا 🤍</p>
+        <p className="mt-6 font-display text-2xl font-extrabold text-rose-600">دي مش آخر فرفشة ❤️</p>
+        <p className="mt-2 text-sm text-ink-soft">مفيش أي حاجة من كلامكم اتسجلت، اللي اتقال هنا بيفضل هنا</p>
       </div>
 
       <div className="space-y-2 pt-6">
         <Button size="lg" className="w-full" onClick={onPlayAgain}>
-          نلعب تاني بنفس الناس 🔁
+          نلعب تاني بنفس الناس
         </Button>
         <Button variant="ghost" size="sm" className="w-full" onClick={onNewGame}>
           لعبة جديدة بأسامي تانية
@@ -177,10 +168,4 @@ export function Farewell({ state, onPlayAgain, onNewGame }) {
       </div>
     </Screen>
   )
-}
-
-function roundsLabel(n) {
-  if (n === 1) return 'جولة واحدة'
-  if (n === 2) return 'جولتين'
-  return `${toAr(n)} ${n <= 10 ? 'جولات' : 'جولة'}`
 }

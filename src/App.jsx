@@ -1,19 +1,34 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { ClosingActivity, ClosingNice, Farewell } from './components/Ending.jsx'
 import { Players } from './components/Players.jsx'
 import { RoundStart } from './components/RoundStart.jsx'
+import { SpecialOffer, SpecialRound } from './components/Special.jsx'
 import { Turn } from './components/Turn.jsx'
 import { Backdrop, Button } from './components/ui.jsx'
 import { Welcome } from './components/Welcome.jsx'
-import { loadState, reducer, saveState } from './game/engine.js'
+import { RAND_COUNT, loadState, reducer, saveState } from './game/engine.js'
+
+const PLAYING = new Set(['roundStart', 'turn', 'specialOffer', 'special', 'closingNice', 'closingActivity'])
 
 export default function App() {
   const [state, rawDispatch] = useReducer(reducer, undefined, loadState)
   const [confirmEnd, setConfirmEnd] = useState(false)
 
   // Randomness and time are taken here so the reducer stays pure under StrictMode's double calls.
-  const dispatch = (type, extra = {}) =>
-    rawDispatch({ type, now: Date.now(), rand: [Math.random(), Math.random(), Math.random()], ...extra })
+  const dispatch = useCallback(
+    (type, extra = {}) =>
+      rawDispatch({
+        type,
+        now: Date.now(),
+        rand: Array.from({ length: RAND_COUNT }, Math.random),
+        ...extra,
+      }),
+    [],
+  )
+  const reveal = useCallback(() => dispatch('SHOW_QUESTION'), [dispatch])
+  const askEnd = () => setConfirmEnd(true)
+
+  useWakeLock(PLAYING.has(state.phase))
 
   useEffect(() => {
     saveState(state)
@@ -35,20 +50,28 @@ export default function App() {
       <RoundStart
         state={state}
         paused={confirmEnd}
-        onReveal={() => dispatch('SHOW_QUESTION')}
-        onEnd={() => setConfirmEnd(true)}
+        onReveal={reveal}
+        onEnd={askEnd}
+        onKeepGoing={() => dispatch('DISMISS_WRAP_UP')}
       />
     ),
     turn: (
       <Turn
         state={state}
-        onAnswered={() => dispatch('ANSWERED')}
-        onPass={() => dispatch('PASS')}
-        onSkip={() => dispatch('SKIP_QUESTION')}
-        onNext={() => dispatch('NEXT_QUESTION')}
-        onEnd={() => setConfirmEnd(true)}
+        onDone={() => dispatch('DONE')}
+        onSwap={() => dispatch('SWAP_CARD')}
+        onEnd={askEnd}
       />
     ),
+    specialOffer: (
+      <SpecialOffer
+        state={state}
+        onAccept={() => dispatch('SPECIAL_ACCEPT')}
+        onDecline={() => dispatch('SPECIAL_DECLINE')}
+        onEnd={askEnd}
+      />
+    ),
+    special: <SpecialRound state={state} onDone={() => dispatch('DONE')} onEnd={askEnd} />,
     closingNice: <ClosingNice state={state} onNext={() => dispatch('NICE_NEXT')} />,
     closingActivity: (
       <ClosingActivity
@@ -105,9 +128,6 @@ function ConfirmEnd({ onConfirm, onCancel }) {
         className="w-full max-w-sm rounded-[2rem] bg-cream p-6 text-center shadow-2xl animate-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="text-5xl" aria-hidden="true">
-          🏁
-        </span>
         <h2 id="end-title" className="mt-2 font-display text-2xl font-extrabold">
           نختم القعدة؟
         </h2>
@@ -116,7 +136,7 @@ function ConfirmEnd({ onConfirm, onCancel }) {
         </p>
         <div className="mt-5 space-y-2">
           <Button ref={confirmRef} size="lg" className="w-full" onClick={onConfirm}>
-            أيوه، يلا نختم 💛
+            أيوه، يلا نختم
           </Button>
           <Button variant="soft" className="w-full" onClick={onCancel}>
             لأ، نكمل شوية
@@ -125,4 +145,32 @@ function ConfirmEnd({ onConfirm, onCancel }) {
       </div>
     </div>
   )
+}
+
+// Keeps the phone awake while it is being passed around; silently skipped where unsupported.
+function useWakeLock(active) {
+  useEffect(() => {
+    if (!active || !('wakeLock' in navigator)) return
+    let lock = null
+    let stopped = false
+    const request = async () => {
+      try {
+        const next = await navigator.wakeLock.request('screen')
+        if (stopped) next.release()
+        else lock = next
+      } catch {
+        // denied, e.g. low battery mode
+      }
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') request()
+    }
+    request()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      stopped = true
+      document.removeEventListener('visibilitychange', onVisible)
+      lock?.release()
+    }
+  }, [active])
 }

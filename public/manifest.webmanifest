@@ -1,0 +1,13 @@
+{
+  "name": "فرفشة",
+  "short_name": "فرفشة",
+  "description": "نضحك، نعرف بعض، ونقرب من بعض",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff7ed",
+  "theme_color": "#fff7ed",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

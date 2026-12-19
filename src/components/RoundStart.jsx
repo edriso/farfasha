@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { WRAP_UP_MINUTES, elapsedMinutes } from '../game/engine.js'
-import { Progress, useNow } from './Progress.jsx'
+import { useNow } from './Progress.jsx'
+import { GameHeader } from './Turn.jsx'
 import { Avatar, Button, Screen, toAr } from './ui.jsx'
 
-const CHEERS = ['كله قال رأيه 👏', 'حلو أوي كده! ✨', 'جولة جميلة 🌟', 'برافو عليكم 🙌']
+const CHEERS = ['كله قال رأيه 👏', 'حلو أوي كده ✨', 'جولة جميلة 🌟']
 
-export function RoundStart({ state, paused, onReveal, onEnd }) {
-  const { players, starter, round, startedAt } = state
+export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing }) {
+  const { players, starter, round, startedAt, wrapUpOffered } = state
   const landed = useSpin(players.length, starter, round)
   const now = useNow()
-  const [nudgeHidden, setNudgeHidden] = useState(false)
-  const showNudge = !nudgeHidden && elapsedMinutes(startedAt, now) >= WRAP_UP_MINUTES
+  const showNudge = !wrapUpOffered && elapsedMinutes(startedAt, now) >= WRAP_UP_MINUTES
 
   // Holds on the wrap-up prompt so the group answers it before the question appears.
   useEffect(() => {
@@ -21,16 +21,11 @@ export function RoundStart({ state, paused, onReveal, onEnd }) {
 
   return (
     <Screen>
-      <header className="flex items-center gap-3">
-        <Progress startedAt={startedAt} round={round} />
-        <Button variant="ghost" size="sm" onClick={onEnd}>
-          إنهاء 🏁
-        </Button>
-      </header>
+      <GameHeader state={state} onEnd={onEnd} />
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">
         {round > 1 && (
-          <p className="mb-2 font-display text-2xl font-extrabold text-rose-500 animate-pop-in">
+          <p className="mb-2 font-display text-2xl font-extrabold text-rose-600 animate-pop-in">
             {CHEERS[round % CHEERS.length]}
           </p>
         )}
@@ -67,7 +62,7 @@ export function RoundStart({ state, paused, onReveal, onEnd }) {
             <Button size="sm" className="flex-1" onClick={onEnd}>
               يلا نختم
             </Button>
-            <Button variant="soft" size="sm" className="flex-1" onClick={() => setNudgeHidden(true)}>
+            <Button variant="soft" size="sm" className="flex-1" onClick={onKeepGoing}>
               نكمل شوية
             </Button>
           </div>
