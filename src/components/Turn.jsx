@@ -7,7 +7,7 @@ export function GameHeader({ state, onEnd, onSpecial }) {
   return (
     <header className="flex items-center gap-2">
       <Progress startedAt={state.startedAt} round={state.round} />
-      {onSpecial && !state.specialDone && (
+      {onSpecial && !state.specialDone && state.offset === 0 && (
         <Button
           variant="soft"
           size="sm"

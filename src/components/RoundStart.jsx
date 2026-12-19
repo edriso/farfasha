@@ -33,7 +33,13 @@ export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing, onSpec
           {round === 1 ? 'مين هيبدأ أول سؤال؟' : `الجولة ${toAr(round)} — مين هيبدأ؟`}
         </p>
 
-        <div className="mt-8 flex flex-col items-center gap-4" aria-live="polite">
+        <button
+          type="button"
+          onClick={onReveal}
+          disabled={showNudge}
+          aria-label="اعرض السؤال على طول"
+          className="mt-8 flex flex-col items-center gap-4 rounded-3xl p-2"
+        >
           <div
             key={landed.done ? 'done' : landed.index}
             className={`grid size-28 place-items-center rounded-full bg-white shadow-xl ring-8 ring-white/60 ${
@@ -49,10 +55,10 @@ export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing, onSpec
           >
             {players[landed.index]}
           </p>
-          <p className={`text-ink-soft transition-opacity ${landed.done ? 'opacity-100' : 'opacity-0'}`}>
-            خد الموبايل، إنت اللي هتبدأ 🎉
+          <p className="text-ink-soft" aria-live="polite">
+            {landed.done ? 'خد الموبايل، إنت اللي هتبدأ 🎉' : 'دوس هنا عشان تعدّي على طول'}
           </p>
-        </div>
+        </button>
       </div>
 
       {showNudge && (

@@ -129,7 +129,8 @@ export function reducer(state, action) {
       if (state.offset > 0) return state
       return { ...state, ...pickQuestion(state, now, rand[0], rand[1]) }
     case 'OPEN_SPECIAL':
-      if (state.specialDone) return state
+      // Only between rounds or before anyone answers, so no answers get thrown away.
+      if (state.specialDone || state.offset > 0) return state
       return { ...state, phase: 'specialOffer', specialOffered: true, returnPhase: state.phase }
     case 'SPECIAL_ACCEPT':
       return {
@@ -138,11 +139,8 @@ export function reducer(state, action) {
         specialDone: true,
         offset: 0,
         statuses: state.players.map(() => 'pending'),
-        // The card drawn for this round was never shown, so it can come up later.
-        usedIds:
-          state.returnPhase === 'roundStart'
-            ? state.usedIds.filter((id) => id !== state.question.id)
-            : state.usedIds,
+        // Nobody answered this round's card yet, so it can come up again later.
+        usedIds: state.usedIds.filter((id) => id !== state.question.id),
       }
     case 'SPECIAL_DECLINE':
       return { ...state, phase: state.returnPhase ?? 'roundStart' }
