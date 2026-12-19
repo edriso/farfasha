@@ -158,7 +158,7 @@ export function Farewell({ state, onPlayAgain, onNewGame }) {
         <p className="mt-2 text-sm text-ink-soft">مفيش أي حاجة من كلامكم اتسجلت، اللي اتقال هنا بيفضل هنا</p>
       </div>
 
-      <Actions>
+      <Actions pinned={false}>
         <Button size="lg" className="w-full" onClick={onPlayAgain}>
           نلعب تاني بنفس الناس
         </Button>

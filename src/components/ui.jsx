@@ -56,10 +56,12 @@ export function Button({ variant = 'primary', size = 'md', className = '', ...pr
 }
 
 // Pinned to the bottom so the main buttons never need scrolling, even on small phones.
-export function Actions({ children, className = '' }) {
+export function Actions({ children, pinned = true, className = '' }) {
   return (
     <div
-      className={`sticky bottom-0 z-10 -mx-5 mt-auto space-y-2.5 bg-linear-to-t from-cream from-70% to-transparent px-5 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] ${className}`}
+      className={`-mx-5 mt-auto space-y-2.5 px-5 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] ${
+        pinned ? 'sticky bottom-0 z-10 bg-linear-to-t from-cream from-70% to-transparent' : ''
+      } ${className}`}
     >
       {children}
     </div>
