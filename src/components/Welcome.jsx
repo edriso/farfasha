@@ -32,7 +32,7 @@ export function Welcome({ onStart }) {
         </ul>
 
         <p className="text-sm text-ink-soft animate-fade-up [animation-delay:450ms]">
-          حوالي ٤٥–٦٠ دقيقة · مفيش إجابات صح وغلط · واللي مش حابب يجاوب يعدّي عادي
+          مفيش إجابات صح وغلط · واللي مش حابب يجاوب يعدّي عادي
         </p>
       </div>
 

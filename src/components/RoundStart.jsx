@@ -5,12 +5,19 @@ import { Avatar, Button, Screen, toAr } from './ui.jsx'
 
 const CHEERS = ['كله قال رأيه 👏', 'حلو أوي كده! ✨', 'جولة جميلة 🌟', 'برافو عليكم 🙌']
 
-export function RoundStart({ state, onReveal, onEnd }) {
+export function RoundStart({ state, paused, onReveal, onEnd }) {
   const { players, starter, round, startedAt } = state
   const landed = useSpin(players.length, starter, round)
   const now = useNow()
   const [nudgeHidden, setNudgeHidden] = useState(false)
   const showNudge = !nudgeHidden && elapsedMinutes(startedAt, now) >= WRAP_UP_MINUTES
+
+  // Holds on the wrap-up prompt so the group answers it before the question appears.
+  useEffect(() => {
+    if (!landed.done || showNudge || paused) return
+    const timer = setTimeout(onReveal, 1400)
+    return () => clearTimeout(timer)
+  }, [landed.done, showNudge, paused, onReveal])
 
   return (
     <Screen>
@@ -55,7 +62,7 @@ export function RoundStart({ state, onReveal, onEnd }) {
 
       {showNudge && (
         <div className="mb-4 rounded-3xl bg-white/80 p-4 text-center shadow-sm ring-1 ring-rose-100 animate-fade-up">
-          <p className="font-medium">عدّى حوالي ٤٥ دقيقة ✨ تحبوا نختم بحاجة حلوة؟</p>
+          <p className="font-medium">القعدة حلوت ✨ تحبوا نختم بحاجة حلوة؟</p>
           <div className="mt-3 flex gap-2">
             <Button size="sm" className="flex-1" onClick={onEnd}>
               يلا نختم
@@ -67,9 +74,6 @@ export function RoundStart({ state, onReveal, onEnd }) {
         </div>
       )}
 
-      <Button size="lg" className="w-full" disabled={!landed.done} onClick={onReveal}>
-        ورّينا السؤال 🃏
-      </Button>
     </Screen>
   )
 }

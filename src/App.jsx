@@ -34,6 +34,7 @@ export default function App() {
     roundStart: (
       <RoundStart
         state={state}
+        paused={confirmEnd}
         onReveal={() => dispatch('SHOW_QUESTION')}
         onEnd={() => setConfirmEnd(true)}
       />

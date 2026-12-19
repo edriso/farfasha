@@ -25,13 +25,10 @@ export function Progress({ startedAt, round }) {
   const mood = MOODS.find((m) => minutes < m.until).label
 
   return (
-    <div className="flex-1" aria-label={`الجولة ${toAr(round)}، عدّى ${toAr(Math.floor(minutes))} دقيقة`}>
-      <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-ink-soft">
-        <span>
-          الجولة {toAr(round)} · {mood}
-        </span>
-        <span>{toAr(Math.floor(minutes))} د</span>
-      </div>
+    <div className="flex-1">
+      <p className="mb-1.5 text-xs font-medium text-ink-soft">
+        الجولة {toAr(round)} · {mood}
+      </p>
       <div className="relative h-2 overflow-hidden rounded-full bg-ink/5">
         {/* 45–60 min band: the session can gently close anywhere in here */}
         <div className="absolute inset-y-0 left-0 w-1/4 bg-rose-100" />

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { ACTIVITIES } from '../data/categories.js'
-import { elapsedMinutes } from '../game/engine.js'
 import { Avatar, Button, Screen, toAr } from './ui.jsx'
 
 export function ClosingNice({ state, onNext }) {
@@ -128,8 +127,7 @@ export function ClosingActivity({ state, onChange, onFinish }) {
 }
 
 export function Farewell({ state, onPlayAgain, onNewGame }) {
-  const { players, activities, played, startedAt, endedAt } = state
-  const minutes = Math.max(1, Math.round(elapsedMinutes(startedAt, endedAt ?? Date.now())))
+  const { players, activities, played } = state
 
   return (
     <Screen className="text-center">
@@ -147,9 +145,11 @@ export function Farewell({ state, onPlayAgain, onNewGame }) {
             <Avatar key={i} name={name} index={i} className="ring-4 ring-cream" />
           ))}
         </div>
-        <p className="mt-3 text-sm text-ink-soft animate-fade-up [animation-delay:300ms]">
-          {played > 0 && `${roundsLabel(played)} · `}حوالي {toAr(minutes)} دقيقة مع بعض
-        </p>
+        {played > 0 && (
+          <p className="mt-3 text-sm text-ink-soft animate-fade-up [animation-delay:300ms]">
+            {roundsLabel(played)} مع بعض
+          </p>
+        )}
 
         {activities.length > 0 && (
           <div className="mt-6 w-full rounded-3xl bg-white/80 p-5 shadow-sm ring-1 ring-ink/5 animate-fade-up [animation-delay:400ms]">
