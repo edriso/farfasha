@@ -1,15 +1,15 @@
 import { SPECIAL_ROUND } from '../data/categories.js'
 import { currentPlayerIndex } from '../game/engine.js'
 import { DoneButton, GameHeader, PlayerStrip } from './Turn.jsx'
-import { Button, Screen, toAr } from './ui.jsx'
+import { Actions, Button, Screen, toAr } from './ui.jsx'
 
 function SpecialCard({ children }) {
   return (
-    <article className="mt-4 flex flex-col rounded-[2rem] bg-linear-to-br from-emerald-50 to-teal-100 p-5 min-[380px]:p-6 shadow-xl shadow-ink/5 ring-1 ring-white animate-card-in">
-      <span className="text-4xl" aria-hidden="true">
-        {SPECIAL_ROUND.emoji}
-      </span>
-      <h1 className="mt-2 font-display text-[1.4rem] font-extrabold leading-snug min-[380px]:text-[1.7rem]">{SPECIAL_ROUND.title}</h1>
+    <article className="mt-4 flex flex-col rounded-[2rem] bg-linear-to-br from-emerald-50 to-teal-100 p-5 shadow-xl shadow-ink/5 ring-1 ring-white animate-card-in min-[380px]:p-6">
+      <h1 className="font-display text-[1.4rem] font-extrabold leading-snug min-[380px]:text-[1.6rem]">
+        <span aria-hidden="true">{SPECIAL_ROUND.emoji} </span>
+        {SPECIAL_ROUND.title}
+      </h1>
       <p className="mt-1 text-ink-soft">{SPECIAL_ROUND.subtitle}</p>
       {children}
     </article>
@@ -29,14 +29,14 @@ export function SpecialOffer({ state, onAccept, onDecline, onEnd }) {
           </p>
         </SpecialCard>
       </div>
-      <div className="mt-6 space-y-2.5">
+      <Actions>
         <Button size="lg" className="w-full" onClick={onAccept}>
           يلا نجربها
         </Button>
         <Button variant="soft" className="w-full" onClick={onDecline}>
           مش النهارده، نكمل عادي
         </Button>
-      </div>
+      </Actions>
     </Screen>
   )
 }
@@ -57,20 +57,20 @@ export function SpecialRound({ state, onDone, onEnd }) {
       </p>
 
       <SpecialCard>
-        <ol className="mt-4 space-y-2">
+        <ol className="mt-3 space-y-1.5">
           {SPECIAL_ROUND.prompts.map((p, i) => (
-            <li key={p} className="flex items-center gap-3 rounded-2xl bg-white/60 px-3 py-2 text-sm font-medium min-[380px]:py-2.5 min-[380px]:text-base">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-200 text-sm font-bold text-emerald-900">
+            <li key={p} className="flex items-center gap-3 rounded-2xl bg-white/60 px-3 py-1.5 font-medium">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-emerald-200 text-sm font-bold text-emerald-900">
                 {toAr(i + 1)}
               </span>
               {p}
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-sm text-ink-soft">{SPECIAL_ROUND.note}</p>
+        <p className="mt-3 text-sm text-ink-soft">{SPECIAL_ROUND.note}</p>
       </SpecialCard>
 
-      <div className="mt-auto space-y-2.5 pt-5">
+      <Actions>
         <DoneButton
           players={players}
           current={current}
@@ -82,7 +82,7 @@ export function SpecialRound({ state, onDone, onEnd }) {
         <Button variant="soft" className="w-full" onClick={onDone}>
           هعدّي المرة دي
         </Button>
-      </div>
+      </Actions>
     </Screen>
   )
 }

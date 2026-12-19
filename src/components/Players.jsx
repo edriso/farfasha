@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Avatar, Button, Screen, toAr } from './ui.jsx'
+import { Actions, Avatar, Button, Screen, toAr } from './ui.jsx'
 
 const MAX_PLAYERS = 12
 
@@ -82,7 +82,7 @@ export function Players({ initial, onBack, onStart }) {
                 aria-label={`اسم اللاعب رقم ${toAr(i + 1)}`}
                 className="min-w-0 flex-1 bg-transparent px-1 py-2 text-lg font-medium outline-none placeholder:text-ink-soft/50"
               />
-              <div className="flex items-center">
+              <div className="flex items-center gap-0.5">
                 <IconButton label="طلّعه لفوق" onClick={() => move(i, -1)} disabled={i === 0}>
                   ↑
                 </IconButton>
@@ -107,11 +107,11 @@ export function Players({ initial, onBack, onStart }) {
           </Button>
         )}
 
-        <div className="mt-auto pt-8">
+        <Actions>
           <Button type="submit" size="lg" className="w-full" disabled={filled.length < 2}>
             {filled.length < 2 ? 'محتاجين اتنين على الأقل' : `يلا بينا — ${toAr(filled.length)} لاعبين`}
           </Button>
-        </div>
+        </Actions>
       </form>
     </Screen>
   )
@@ -123,7 +123,7 @@ function IconButton({ label, children, ...props }) {
       type="button"
       aria-label={label}
       title={label}
-      className="grid size-9 place-items-center rounded-xl text-ink-soft transition hover:bg-ink/5 disabled:opacity-25"
+      className="grid size-10 place-items-center rounded-xl text-ink-soft transition hover:bg-ink/5 disabled:opacity-25"
       {...props}
     >
       {children}

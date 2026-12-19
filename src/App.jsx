@@ -52,6 +52,7 @@ export default function App() {
         paused={confirmEnd}
         onReveal={reveal}
         onEnd={askEnd}
+        onWrapUp={() => dispatch('END_GAME')}
         onKeepGoing={() => dispatch('DISMISS_WRAP_UP')}
         onSpecial={() => dispatch('OPEN_SPECIAL')}
       />

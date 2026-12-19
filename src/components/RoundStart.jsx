@@ -6,7 +6,7 @@ import { Avatar, Button, Screen, toAr } from './ui.jsx'
 
 const CHEERS = ['كله قال رأيه 👏', 'حلو أوي كده ✨', 'جولة جميلة 🌟']
 
-export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing, onSpecial }) {
+export function RoundStart({ state, paused, onReveal, onEnd, onWrapUp, onKeepGoing, onSpecial }) {
   const { players, starter, round, startedAt, wrapUpOffered } = state
   const landed = useSpin(players.length, starter, round)
   const now = useNow()
@@ -65,7 +65,7 @@ export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing, onSpec
         <div className="mb-4 rounded-3xl bg-white/80 p-4 text-center shadow-sm ring-1 ring-rose-100 animate-fade-up">
           <p className="font-medium">القعدة حلوت ✨ تحبوا نختم بحاجة حلوة؟</p>
           <div className="mt-3 flex gap-2">
-            <Button size="sm" className="flex-1" onClick={onEnd}>
+            <Button size="sm" className="flex-1" onClick={onWrapUp}>
               يلا نختم
             </Button>
             <Button variant="soft" size="sm" className="flex-1" onClick={onKeepGoing}>
@@ -75,6 +75,7 @@ export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing, onSpec
         </div>
       )}
 
+      <div className="pb-[max(1rem,env(safe-area-inset-bottom))]" />
     </Screen>
   )
 }

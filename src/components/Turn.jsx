@@ -1,7 +1,7 @@
 import { CATEGORIES, DEEP_HINT, KINDS } from '../data/categories.js'
 import { currentPlayerIndex } from '../game/engine.js'
 import { Progress } from './Progress.jsx'
-import { Button, Screen } from './ui.jsx'
+import { Actions, Button, Screen } from './ui.jsx'
 
 export function GameHeader({ state, onEnd, onSpecial }) {
   return (
@@ -36,7 +36,9 @@ export function PlayerStrip({ players, statuses, current, everyone = false }) {
           <li
             key={i}
             aria-current={i === current ? 'true' : undefined}
-            className={`rounded-full px-3 py-1 text-sm font-medium transition ${
+            className={`rounded-full font-medium transition ${
+              players.length > 6 ? 'px-2.5 py-0.5 text-xs' : 'px-3 py-1 text-sm'
+            } ${
               active
                 ? 'bg-rose-600 text-white shadow-sm'
                 : statuses[i] === 'done'
@@ -109,7 +111,7 @@ export function Turn({ state, onDone, onSwap, onEnd, onSpecial }) {
         <p className="text-sm text-ink-soft">{hint}</p>
       </article>
 
-      <div className="mt-5 space-y-2.5">
+      <Actions>
         {everyone ? (
           <Button size="lg" className="w-full" onClick={onDone}>
             خلصنا، الكارت اللي بعده ←
@@ -136,7 +138,7 @@ export function Turn({ state, onDone, onSwap, onEnd, onSpecial }) {
             </Button>
           )}
         </div>
-      </div>
+      </Actions>
     </Screen>
   )
 }

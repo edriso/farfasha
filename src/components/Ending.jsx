@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ACTIVITIES } from '../data/categories.js'
 import { DoneButton, PlayerStrip } from './Turn.jsx'
-import { Avatar, Button, Screen } from './ui.jsx'
+import { Actions, Avatar, Button, Screen } from './ui.jsx'
 
 export function ClosingNice({ state, onNext }) {
   const { players, closingIndex } = state
@@ -29,7 +29,7 @@ export function ClosingNice({ state, onNext }) {
         <p className="mt-2 text-sm text-ink-soft">حتى لو حاجة صغيرة، الحاجات الصغيرة بتفرق 🤍</p>
       </article>
 
-      <div className="mt-5 space-y-2.5">
+      <Actions>
         <DoneButton
           players={players}
           current={closingIndex}
@@ -41,7 +41,7 @@ export function ClosingNice({ state, onNext }) {
         <Button variant="soft" className="w-full" onClick={onNext}>
           هعدّي
         </Button>
-      </div>
+      </Actions>
     </Screen>
   )
 }
@@ -109,14 +109,14 @@ export function ClosingActivity({ state, onChange, onFinish }) {
         </Button>
       </form>
 
-      <div className="mt-auto space-y-2 pt-8">
+      <Actions>
         <Button size="lg" className="w-full" onClick={onFinish} disabled={chosen.length === 0}>
           اتفقنا 🤝
         </Button>
         <Button variant="ghost" size="sm" className="w-full" onClick={onFinish}>
           هنتفق بعدين
         </Button>
-      </div>
+      </Actions>
     </Screen>
   )
 }
@@ -158,14 +158,14 @@ export function Farewell({ state, onPlayAgain, onNewGame }) {
         <p className="mt-2 text-sm text-ink-soft">مفيش أي حاجة من كلامكم اتسجلت، اللي اتقال هنا بيفضل هنا</p>
       </div>
 
-      <div className="space-y-2 pt-6">
+      <Actions>
         <Button size="lg" className="w-full" onClick={onPlayAgain}>
           نلعب تاني بنفس الناس
         </Button>
         <Button variant="ghost" size="sm" className="w-full" onClick={onNewGame}>
           لعبة جديدة بأسامي تانية
         </Button>
-      </div>
+      </Actions>
     </Screen>
   )
 }

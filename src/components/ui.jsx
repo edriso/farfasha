@@ -42,7 +42,7 @@ const VARIANTS = {
 
 export function Button({ variant = 'primary', size = 'md', className = '', ...props }) {
   const sizes = {
-    sm: 'px-4 py-2 text-sm rounded-xl',
+    sm: 'min-h-11 px-4 py-2 text-sm rounded-xl',
     md: 'px-5 py-3 text-base rounded-2xl',
     lg: 'px-6 py-4 text-lg rounded-2xl',
   }
@@ -55,10 +55,21 @@ export function Button({ variant = 'primary', size = 'md', className = '', ...pr
   )
 }
 
+// Pinned to the bottom so the main buttons never need scrolling, even on small phones.
+export function Actions({ children, className = '' }) {
+  return (
+    <div
+      className={`sticky bottom-0 z-10 -mx-5 mt-auto space-y-2.5 bg-linear-to-t from-cream from-70% to-transparent px-5 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] ${className}`}
+    >
+      {children}
+    </div>
+  )
+}
+
 export function Screen({ children, className = '' }) {
   return (
     <main
-      className={`relative mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] ${className}`}
+      className={`relative mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-0 pt-[max(1.25rem,env(safe-area-inset-top))] ${className}`}
     >
       {children}
     </main>
