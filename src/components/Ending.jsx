@@ -12,7 +12,7 @@ export function ClosingNice({ state, onNext }) {
 
       <article className="mt-5 rounded-[2rem] bg-linear-to-br from-rose-50 to-amber-100 p-6 shadow-xl shadow-ink/5 ring-1 ring-white animate-card-in">
         <span className="text-5xl animate-beat inline-block" aria-hidden="true">
-          💌
+          💐
         </span>
         <h1 className="mt-3 font-display text-[1.6rem] font-extrabold leading-[1.6] text-balance">
           قول حاجة حلوة اكتشفتها النهارده عن حد هنا — أو عن كلنا

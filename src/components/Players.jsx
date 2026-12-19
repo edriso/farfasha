@@ -109,7 +109,7 @@ export function Players({ initial, onBack, onStart }) {
 
         <div className="mt-auto pt-8">
           <Button type="submit" size="lg" className="w-full" disabled={filled.length < 2}>
-            {filled.length < 2 ? 'محتاجين اتنين على الأقل' : `يلا بينا — ${toAr(filled.length)} لاعبين 🎲`}
+            {filled.length < 2 ? 'محتاجين اتنين على الأقل' : `يلا بينا — ${toAr(filled.length)} لاعبين 🚀`}
           </Button>
         </div>
       </form>
