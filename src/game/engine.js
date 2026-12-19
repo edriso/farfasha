@@ -19,6 +19,8 @@ export const initialState = {
   usedIds: [],
   lastCategory: null,
   specialOffered: false,
+  specialDone: false,
+  returnPhase: null,
   wrapUpOffered: false,
   closingIndex: 0,
   activities: [],
@@ -90,6 +92,7 @@ function startRound(state, now, rand) {
     ...next,
     ...pickQuestion(next, now, rand[RAND_COUNT - 2], rand[RAND_COUNT - 1]),
     phase: offerSpecial ? 'specialOffer' : 'roundStart',
+    returnPhase: 'roundStart',
     specialOffered: state.specialOffered || offerSpecial,
     offset: 0,
     statuses: state.players.map(() => 'pending'),
@@ -125,14 +128,24 @@ export function reducer(state, action) {
     case 'SWAP_CARD':
       if (state.offset > 0) return state
       return { ...state, ...pickQuestion(state, now, rand[0], rand[1]) }
+    case 'OPEN_SPECIAL':
+      if (state.specialDone) return state
+      return { ...state, phase: 'specialOffer', specialOffered: true, returnPhase: state.phase }
     case 'SPECIAL_ACCEPT':
       return {
         ...state,
         phase: 'special',
-        usedIds: state.usedIds.filter((id) => id !== state.question.id),
+        specialDone: true,
+        offset: 0,
+        statuses: state.players.map(() => 'pending'),
+        // The card drawn for this round was never shown, so it can come up later.
+        usedIds:
+          state.returnPhase === 'roundStart'
+            ? state.usedIds.filter((id) => id !== state.question.id)
+            : state.usedIds,
       }
     case 'SPECIAL_DECLINE':
-      return { ...state, phase: 'roundStart' }
+      return { ...state, phase: state.returnPhase ?? 'roundStart' }
     case 'DISMISS_WRAP_UP':
       return { ...state, wrapUpOffered: true }
     case 'END_GAME':

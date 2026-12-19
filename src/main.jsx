@@ -15,5 +15,13 @@ createRoot(document.getElementById('root')).render(
 )
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {})
+  const scope = new URL(import.meta.env.BASE_URL, location.origin).href
+  navigator.serviceWorker
+    .register(`${import.meta.env.BASE_URL}sw.js`)
+    .then(() => navigator.serviceWorker.ready)
+    .then((reg) => {
+      const loaded = performance.getEntriesByType('resource').map((e) => e.name)
+      reg.active?.postMessage({ type: 'precache', urls: [scope, ...loaded] })
+    })
+    .catch(() => {})
 }

@@ -20,12 +20,12 @@ npm run build    # static site in dist/
    «كارت تاني» swaps the card, but only before anyone has answered.
 3. Besides regular questions there are a few card types: «مين فينا؟» (everyone points at once),
    «توقع إجابتي», «اسألني أنت», «علمني حاجة», «احكيلنا حكاية» and «كلمة حلوة».
-4. Around 30 minutes in, the group is offered the optional «أنا دلوقتي واللي نفسي أبقاه» round:
-   five gentle prompts, each person picks what they want to talk about.
+4. Around 30 minutes in, the group is offered the optional «أنا دلوقتي واللي نفسي أبقاه» round
+   (or start it anytime from the 🌱 button): five gentle prompts, each person picks what to talk about.
 5. Around 45 minutes, a one-time prompt suggests wrapping up. The closing: everyone shares something
    nice they discovered, then the group picks something to do together next time.
 
-The screen stays awake during play, and after the first visit the game works offline.
+The screen stays awake during play, and the game works offline after a single visit.
 
 ## Where things live
 

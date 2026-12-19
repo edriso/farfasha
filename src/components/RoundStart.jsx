@@ -6,7 +6,7 @@ import { Avatar, Button, Screen, toAr } from './ui.jsx'
 
 const CHEERS = ['كله قال رأيه 👏', 'حلو أوي كده ✨', 'جولة جميلة 🌟']
 
-export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing }) {
+export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing, onSpecial }) {
   const { players, starter, round, startedAt, wrapUpOffered } = state
   const landed = useSpin(players.length, starter, round)
   const now = useNow()
@@ -15,13 +15,13 @@ export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing }) {
   // Holds on the wrap-up prompt so the group answers it before the question appears.
   useEffect(() => {
     if (!landed.done || showNudge || paused) return
-    const timer = setTimeout(onReveal, 1400)
+    const timer = setTimeout(onReveal, round > 3 ? 900 : 1400)
     return () => clearTimeout(timer)
-  }, [landed.done, showNudge, paused, onReveal])
+  }, [landed.done, showNudge, paused, onReveal, round])
 
   return (
     <Screen>
-      <GameHeader state={state} onEnd={onEnd} />
+      <GameHeader state={state} onEnd={onEnd} onSpecial={onSpecial} />
 
       <div className="flex flex-1 flex-col items-center justify-center text-center">
         {round > 1 && (
@@ -74,6 +74,7 @@ export function RoundStart({ state, paused, onReveal, onEnd, onKeepGoing }) {
 }
 
 // Cycles through names, slowing down, and lands on the starter the reducer already chose.
+// After the first few rounds it runs one quick lap so it doesn't drag.
 function useSpin(count, target, round) {
   const reduced =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -85,7 +86,8 @@ function useSpin(count, target, round) {
       setState({ index: target, done: true })
       return
     }
-    const steps = (count > 5 ? count : count * 2) + target + 1
+    const quick = round > 3
+    const steps = (quick || count > 5 ? count : count * 2) + target + 1
     let step = 0
     let timer
     const tick = () => {
@@ -95,7 +97,7 @@ function useSpin(count, target, round) {
         return
       }
       setState({ index: (step - 1) % count, done: false })
-      timer = setTimeout(tick, 45 + 260 * (step / steps) ** 3)
+      timer = setTimeout(tick, quick ? 30 + 140 * (step / steps) ** 3 : 45 + 260 * (step / steps) ** 3)
     }
     tick()
     return () => clearTimeout(timer)

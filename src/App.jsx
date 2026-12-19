@@ -53,6 +53,7 @@ export default function App() {
         onReveal={reveal}
         onEnd={askEnd}
         onKeepGoing={() => dispatch('DISMISS_WRAP_UP')}
+        onSpecial={() => dispatch('OPEN_SPECIAL')}
       />
     ),
     turn: (
@@ -61,6 +62,7 @@ export default function App() {
         onDone={() => dispatch('DONE')}
         onSwap={() => dispatch('SWAP_CARD')}
         onEnd={askEnd}
+        onSpecial={() => dispatch('OPEN_SPECIAL')}
       />
     ),
     specialOffer: (

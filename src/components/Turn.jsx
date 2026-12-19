@@ -3,11 +3,23 @@ import { currentPlayerIndex } from '../game/engine.js'
 import { Progress } from './Progress.jsx'
 import { Button, Screen } from './ui.jsx'
 
-export function GameHeader({ state, onEnd }) {
+export function GameHeader({ state, onEnd, onSpecial }) {
   return (
-    <header className="flex items-center gap-3">
+    <header className="flex items-center gap-2">
       <Progress startedAt={state.startedAt} round={state.round} />
-      <Button variant="ghost" size="sm" onClick={onEnd}>
+      {onSpecial && !state.specialDone && (
+        <Button
+          variant="soft"
+          size="sm"
+          className="!px-3 text-emerald-800"
+          aria-label="الجولة الخاصة: أنا دلوقتي واللي نفسي أبقاه"
+          onClick={onSpecial}
+        >
+          <span aria-hidden="true">🌱</span>
+          <span className="max-[379px]:sr-only">جولة خاصة</span>
+        </Button>
+      )}
+      <Button variant="ghost" size="sm" className="!px-3" onClick={onEnd}>
         إنهاء
       </Button>
     </header>
@@ -56,7 +68,7 @@ export function DoneButton({ players, current, isLast, label, lastLabel, onClick
   )
 }
 
-export function Turn({ state, onDone, onSwap, onEnd }) {
+export function Turn({ state, onDone, onSwap, onEnd, onSpecial }) {
   const { players, question, statuses, offset } = state
   const cat = CATEGORIES[question.category]
   const kind = KINDS[question.kind]
@@ -68,7 +80,7 @@ export function Turn({ state, onDone, onSwap, onEnd }) {
 
   return (
     <Screen>
-      <GameHeader state={state} onEnd={onEnd} />
+      <GameHeader state={state} onEnd={onEnd} onSpecial={onSpecial} />
       <PlayerStrip players={players} statuses={statuses} current={current} everyone={everyone} />
 
       <p className="mt-4 text-center text-ink-soft" aria-live="polite">
