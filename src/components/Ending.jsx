@@ -154,7 +154,7 @@ export function Farewell({ state, onPlayAgain, onNewGame }) {
           </div>
         )}
 
-        <p className="mt-6 font-display text-2xl font-extrabold text-rose-600">دي مش آخر فرفشة ❤️</p>
+        <p className="mt-6 font-display text-xl font-extrabold leading-relaxed text-balance text-rose-600">خلصت الأسئلة، بس الحكايات لسه مكملة 🤍</p>
         <p className="mt-2 text-sm text-ink-soft">مفيش أي حاجة من كلامكم اتسجلت، اللي اتقال هنا بيفضل هنا</p>
       </div>
 

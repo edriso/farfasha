@@ -1,7 +1,7 @@
 // Network first for pages so updates show up; cache first for hashed assets so play works offline.
 // Caches are shared by every site on this origin, so only ever touch ones with our prefix.
 const PREFIX = 'farfasha-'
-const CACHE = `${PREFIX}v2`
+const CACHE = `${PREFIX}v3`
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => {

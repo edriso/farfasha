@@ -13,7 +13,7 @@ export function Welcome({ onStart }) {
         <Logo />
         <div className="animate-fade-up [animation-delay:150ms]">
           <h1 className="font-display text-5xl font-extrabold leading-tight text-rose-600 min-[380px]:text-6xl">فرفشة</h1>
-          <p className="mt-2 text-lg font-medium text-ink-soft">نضحك، نعرف بعض، ونقرب من بعض ❤️</p>
+          <p className="mt-2 text-lg font-medium text-ink-soft">كل سؤال حكاية ✨</p>
         </div>
 
         <ul className="w-full space-y-2 animate-fade-up [animation-delay:300ms]">

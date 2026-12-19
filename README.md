@@ -1,6 +1,6 @@
 # فرفشة — Farfasha
 
-نضحك، نعرف بعض، ونقرب من بعض ❤️
+كل سؤال حكاية ✨
 
 A mobile-first social card game for one phone passed around a group. React + Tailwind, no backend,
 no accounts, no scoring. Game state lives in `sessionStorage` only, so a refresh mid-game survives
